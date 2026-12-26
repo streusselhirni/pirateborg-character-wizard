@@ -1,15 +1,18 @@
 import {
   ABILITIES,
   DEFAULT_ABILITY_FORMULA,
+  ITEMS_WITH_TABLED_ABILITY_EFFECTS,
   VARIANT_ROLE,
   abilityScore,
   classIdentity,
   classStats,
   clothingFormula,
   hitPoints,
+  storedAbilityScores,
 } from "./rules.js";
 import {
   EMPTY_LOADOUT,
+  abilityEffectModifiers,
   createClassLoadout,
   createNumberSlot,
   createPickFromRef,
@@ -335,6 +338,10 @@ const description = (draft) => {
 
 const rollAtLeastZero = async (formula, data) => Math.max(0, (await new Roll(formula, data).evaluate()).total);
 
+// The summary already counts these items' modifiers; their effects would add them a second time on the sheet.
+const actorAbilityScores = ({ abilities, items }) =>
+  storedAbilityScores(abilities, abilityEffectModifiers(items.filter(({ name }) => ITEMS_WITH_TABLED_ABILITY_EFFECTS.includes(name))));
+
 /** Same shape as the system's rollCharacterForClass result, for createActorWithCharacter. */
 const characterData = async (draft) => {
   const summary = characterSummary(draft);
@@ -345,7 +352,7 @@ const characterData = async (draft) => {
     actorImg: summary.actorImg,
     hitPoints: summary.hitPoints,
     luck: summary.luck,
-    ...summary.abilities,
+    ...actorAbilityScores(summary),
     items: summary.items,
     description: description(draft),
     silver: summary.silver,

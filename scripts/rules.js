@@ -62,6 +62,9 @@ const VARIANT_ABILITY_ADJUSTMENTS = {
   "Electric Eel": { agility: 1 },
 };
 
+// The system gives these items transfer effects that add the same ability modifiers the tables above hold.
+export const ITEMS_WITH_TABLED_ABILITY_EFFECTS = [...Object.keys(SENTIENT_ANIMALS), ...Object.keys(VARIANT_ABILITY_ADJUSTMENTS)];
+
 // The Tall Tale macro marks rituals and relics granted by these as innate powers, not carried equipment.
 export const INNATE_RITUAL_SOURCES = ["Foul Fowl", "The Great Old One"];
 
@@ -83,6 +86,10 @@ export const abilityScore = (diceTotal, ability, stats) =>
   abilityModifier(diceTotal, stats.bonuses[ability]) + (stats.abilityAdjustments[ability] ?? 0);
 
 export const hitPoints = (die, toughness) => Math.max(LOWEST_HIT_POINTS, die + toughness);
+
+/** Scores to store on the actor so that, once item effects add their modifiers back, the sheet shows `scores`. */
+export const storedAbilityScores = (scores, effectModifiers) =>
+  Object.fromEntries(Object.entries(scores).map(([ability, score]) => [ability, score - (effectModifiers[ability] ?? 0)]));
 
 const sentientAnimalName = (variantNames) => variantNames.find((name) => name in SENTIENT_ANIMALS);
 

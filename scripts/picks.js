@@ -134,6 +134,23 @@ export const rollPick = async (pick) => {
 
 export const selectPick = (pick, face) => applyResults(pick, face, pick.table.getResultsForRoll(face));
 
+const ABILITY_EFFECT_KEY = /^system\.abilities\.(\w+)\.value$/;
+
+const abilityOf = ({ key }) => key.match(ABILITY_EFFECT_KEY)?.[1];
+
+const isAbilityModifier = (change) => change.mode === CONST.ACTIVE_EFFECT_MODES.ADD && Boolean(abilityOf(change));
+
+/** @returns {Record<string, number>} what the items' transfer effects add to each ability once on an actor */
+export const abilityEffectModifiers = (items) =>
+  items
+    .flatMap((item) => item.effects.filter((effect) => effect.transfer && !effect.disabled))
+    .flatMap((effect) => effect.changes.filter(isAbilityModifier))
+    .reduce((modifiers, change) => {
+      const ability = abilityOf(change);
+      modifiers[ability] = (modifiers[ability] ?? 0) + Number(change.value);
+      return modifiers;
+    }, {});
+
 export const pickItems = (pick) => [...pick.items, ...pick.bonusItems, ...pick.children.flatMap(pickItems)];
 
 export const findPick = (picks, id) => {

@@ -7,6 +7,8 @@ import {
   classStats,
   clothingFormula,
   hitPoints,
+  ITEMS_WITH_TABLED_ABILITY_EFFECTS,
+  storedAbilityScores,
   VARIANT_ROLE,
 } from "../scripts/rules.js";
 
@@ -157,4 +159,31 @@ test("naming variants rename the class but keep its portrait", () => {
 
 test("a plain class keeps its name and portrait", () => {
   assert.deepEqual(classIdentity({ cls: brute, variantItems: [] }), { name: "Brute", img: "brute.png" });
+});
+
+test("stored scores leave out what item effects add back, so the sheet shows the summary's scores", () => {
+  const summaryScores = { strength: -3, agility: 3, presence: 0, toughness: -1, spirit: -2 };
+  const cleverMonkeyEffect = { strength: -1, agility: 2 };
+
+  const stored = storedAbilityScores(summaryScores, cleverMonkeyEffect);
+
+  assert.deepEqual(stored, { strength: -2, agility: 1, presence: 0, toughness: -1, spirit: -2 });
+});
+
+test("scores without item effects are stored unchanged", () => {
+  const summaryScores = { strength: 2, agility: 3, presence: 0, toughness: -1, spirit: 2 };
+
+  assert.deepEqual(storedAbilityScores(summaryScores, {}), summaryScores);
+});
+
+test("the tabled animals and Electric Eel are the items whose effects the wizard already counts", () => {
+  assert.deepEqual(ITEMS_WITH_TABLED_ABILITY_EFFECTS, [
+    "Foul Fowl",
+    "Jaguar",
+    "Crocodile",
+    "Bilge Rat",
+    "Lucky Parrot",
+    "Clever Monkey",
+    "Electric Eel",
+  ]);
 });
