@@ -14,7 +14,9 @@ import {
   reconcileDerivedSlots,
   requireNumberSlot,
   requirePick,
-  rollFromPool,
+  rollBaseClass,
+  rollClass,
+  rollName,
   unfilledEntries,
 } from "./draft.js";
 
@@ -198,17 +200,15 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onRollName() {
-    return this.#update(async () => {
-      this.#draft.name = await game.pirateborg.api.characterGenerator.rollName();
-    });
+    return this.#update(() => rollName(this.#draft));
   }
 
   static #onRollClass() {
-    return this.#update(async () => chooseClass(this.#draft, (await rollFromPool(classRollPool(this.#classes))).item));
+    return this.#update(() => rollClass(this.#draft, this.#classes));
   }
 
   static #onRollBaseClass() {
-    return this.#update(async () => chooseBaseClass(this.#draft, (await rollFromPool(baseClassPool(this.#classes))).item));
+    return this.#update(() => rollBaseClass(this.#draft, this.#classes));
   }
 
   static async #onCreateCharacter() {

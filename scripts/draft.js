@@ -96,7 +96,10 @@ export const classRollPool = (classes) => classes.filter(({ pack }) => pack !== 
 
 export const baseClassPool = (classes) => classRollPool(classes).filter(({ item }) => !item.requireBaseClass);
 
-export const rollFromPool = async (pool) => {
+const rollFromPool = async (pool) => {
+  if (!pool.length) {
+    throw new Error("No class can be rolled from the classes the GM allows. Choose one instead.");
+  }
   const roll = await new Roll(`1d${pool.length}`).evaluate();
   return pool[roll.total - 1];
 };
@@ -200,6 +203,16 @@ export const chooseClass = async (draft, cls) => {
 export const chooseBaseClass = async (draft, baseClass) => {
   draft.baseClass = baseClass;
   draft.baseClassLoadout = await createClassLoadout(baseClass, VARIANT_ROLE.NONE);
+};
+
+/** @param {ClassOption[]} classes */
+export const rollClass = async (draft, classes) => chooseClass(draft, (await rollFromPool(classRollPool(classes))).item);
+
+/** @param {ClassOption[]} classes */
+export const rollBaseClass = async (draft, classes) => chooseBaseClass(draft, (await rollFromPool(baseClassPool(classes))).item);
+
+export const rollName = async (draft) => {
+  draft.name = await generatorApi().rollName();
 };
 
 export const requirePick = (draft, id) => {
