@@ -70,6 +70,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   #classes;
   #stepIndex = 0;
   #creating = false;
+  #updates = Promise.resolve();
 
   #changeHandlers = {
     selectPick: (target) => selectPick(requirePick(this.#draft, target.dataset.slotId), Number(target.value)),
@@ -175,7 +176,13 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  async #update(change) {
+  // One at a time: a click during a slow roll would otherwise interleave with it on the same draft.
+  #update(change) {
+    this.#updates = this.#updates.then(() => this.#applyUpdate(change));
+    return this.#updates;
+  }
+
+  async #applyUpdate(change) {
     try {
       await change();
       await reconcileDerivedSlots(this.#draft);
