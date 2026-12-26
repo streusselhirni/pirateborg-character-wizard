@@ -105,7 +105,8 @@
   margin-left: 156px;
 }
 
-.pbcw-row .pbcw-result {
+.pbcw-row .pbcw-result,
+.pbcw-abilities + .pbcw-result {
   margin-left: 0;
 }
 
