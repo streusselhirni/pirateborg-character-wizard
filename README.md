@@ -9,6 +9,10 @@ A Foundry VTT module for the [Pirate Borg system](https://foundryvtt.com/package
 
 Every table and every number can be rolled as often as you like or chosen directly. The finished character is created with the system's own Tavern code, so the actor looks exactly like one the Tavern makes.
 
+**Roll everything left**, at the top of each step, fills every empty entry on that page and the sub-rolls those results reveal, and leaves what you already rolled or chose alone.
+
+Click any rolled or chosen item to open its sheet and read its description.
+
 Class is step 2 rather than 3 because Landlubbers roll abilities with 4d6 (drop lowest) and hit points add Toughness.
 
 ## Install
@@ -21,4 +25,4 @@ The wizard offers the classes the GM allows in The Tavern's class settings.
 
 ## Development
 
-`npm test` runs the rule tests (Node 22 or later, no dependencies).
+`npm test` runs the rule and draft tests (Node 22 or later, no dependencies).
