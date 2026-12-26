@@ -33,6 +33,8 @@ Players need the core **Create New Actors** permission (Game Settings, Configure
 
 The wizard offers the classes the GM allows in The Tavern's class settings.
 
+The module also skips the **User Configuration** window that Foundry opens at login for players without a character. The first character a player creates is selected as their player character instead.
+
 ## Development
 
 `npm test` runs the rule and draft tests (Node 22 or later, no dependencies).

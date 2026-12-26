@@ -1,3 +1,4 @@
+import { isLoginPrompt, selectFirstCharacter } from "./player.js";
 import { CharacterWizard, TEMPLATE_ROOT } from "./wizard.js";
 
 const OPEN_BUTTON_CLASS = "pbcw-open-button";
@@ -30,5 +31,19 @@ const addOpenButton = (app, html) => {
   }
 };
 
+const closeLoginPrompt = (userConfig) => {
+  if (isLoginPrompt(userConfig, game)) {
+    userConfig.close({ animate: false });
+  }
+};
+
+const selectOwnFirstCharacter = (actor, _options, creatorId) => {
+  if (creatorId === game.user.id) {
+    selectFirstCharacter(actor, game.user);
+  }
+};
+
 Hooks.once("init", () => foundry.applications.handlebars.loadTemplates(PARTIALS));
 Hooks.on("renderActorDirectory", addOpenButton);
+Hooks.on("renderUserConfig", closeLoginPrompt);
+Hooks.on("createActor", selectOwnFirstCharacter);
