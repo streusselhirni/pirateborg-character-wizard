@@ -20,9 +20,22 @@ const loadRollTable = async (tableRef) => {
   return table;
 };
 
+const pinToLowestFace = () => "max1";
+
+const pinToHighestFace = (die) => `min${die.faces}`;
+
+// Foundry's evaluate({ minimize, maximize }) skips keep/drop modifiers (4d6dl gives 4-24), so every die is pinned instead.
+const pinnedTotal = async (formula, pinFace) => {
+  const roll = new Roll(formula);
+  for (const die of roll.dice) {
+    die.modifiers.unshift(pinFace(die));
+  }
+  return (await roll.evaluate()).total;
+};
+
 const formulaRange = async (formula) => ({
-  min: (await new Roll(formula).evaluate({ minimize: true })).total,
-  max: (await new Roll(formula).evaluate({ maximize: true })).total,
+  min: await pinnedTotal(formula, pinToLowestFace),
+  max: await pinnedTotal(formula, pinToHighestFace),
 });
 
 const isTextResult = (result) => result.type === CONST.TABLE_RESULT_TYPES.TEXT;
