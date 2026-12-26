@@ -13,7 +13,7 @@ Class is step 2 rather than 3 because Landlubbers roll abilities with 4d6 (drop 
 
 ## Install
 
-Copy this folder (`module.json`, `scripts/`, `templates/`, `styles/`) to `Data/modules/pirateborg-character-wizard` in your Foundry user data, restart Foundry, and enable the module in a Pirate Borg world.
+Copy this folder (`module.json`, `scripts/`, `templates/`, `styles/`) to `Data/modules/pirateborg-character-wizard` in your Foundry user data. Foundry rescans modules when a world launches, so return to Setup and launch the world again (no server restart needed), then enable the module under Manage Modules.
 
 Players need the core **Create New Actors** permission (Game Settings, Configure Permissions). The **Character Wizard** button appears next to **The Tavern** at the top of the Actors sidebar.
 
