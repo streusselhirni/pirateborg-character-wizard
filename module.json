@@ -1,0 +1,20 @@
+{
+  "id": "pirateborg-character-wizard",
+  "title": "Pirate Borg Character Wizard",
+  "description": "Step-by-step character creation following the official Pirate Borg PC creation sheet. Roll or choose every table.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "esmodules": ["scripts/main.js"],
+  "styles": ["styles/wizard.css"],
+  "relationships": {
+    "systems": [
+      {
+        "id": "pirateborg",
+        "type": "system"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+<div class="pbcw-row pbcw-number">
+  <span class="pbcw-label">{{slot.label}}</span>
+  <button type="button" class="pbcw-roll" data-action="rollNumber" data-slot-id="{{slot.id}}" data-tooltip="Roll {{slot.formula}}">
+    <i class="fas fa-dice"></i> {{slot.formula}}
+  </button>
+  <input type="number" min="{{slot.min}}" max="{{slot.max}}" value="{{slot.value}}" placeholder="{{slot.min}}–{{slot.max}}"
+    data-change="setNumber" data-slot-id="{{slot.id}}" aria-label="{{slot.label}}">
+  {{#if note}}<span class="pbcw-note">{{note}}</span>{{/if}}
+</div>

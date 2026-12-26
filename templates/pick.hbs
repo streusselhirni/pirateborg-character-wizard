@@ -1,0 +1,26 @@
+<div class="pbcw-pick">
+  <div class="pbcw-row">
+    <span class="pbcw-label">{{pick.label}}</span>
+    <button type="button" class="pbcw-roll" data-action="rollPick" data-slot-id="{{pick.id}}" data-tooltip="Roll {{pick.formula}}">
+      <i class="fas fa-dice"></i> {{pick.formula}}
+    </button>
+    <select data-change="selectPick" data-slot-id="{{pick.id}}" aria-label="Choose {{pick.label}}">
+      {{#if (eq pick.selectedFace null)}}<option value="" selected disabled>Roll or choose…</option>{{/if}}
+      {{#each pick.choices}}
+      <option value="{{face}}" {{#if (eq face ../pick.selectedFace)}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  {{#if (ne pick.face null)}}
+  <div class="pbcw-result">
+    <span class="pbcw-face" data-tooltip="Result">{{pick.face}}</span>
+    {{> pbcw-items items=pick.items}}
+    {{> pbcw-items items=pick.bonusItems}}
+  </div>
+  {{/if}}
+  {{#if pick.children.length}}
+  <div class="pbcw-children">
+    {{#each pick.children}}{{> pbcw-pick pick=this}}{{/each}}
+  </div>
+  {{/if}}
+</div>

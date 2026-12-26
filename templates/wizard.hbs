@@ -1,0 +1,119 @@
+<div class="pbcw-wizard">
+  <nav class="pbcw-tabs">
+    {{#each steps}}
+    <button type="button" class="pbcw-tab {{#if active}}active{{/if}}" data-action="goToStep" data-step="{{index}}">{{title}}</button>
+    {{/each}}
+  </nav>
+
+  <div class="pbcw-body">
+    {{#if (eq step "gear")}}
+    <h2 class="pbcw-heading">1. Gear <small>pg. 27</small></h2>
+    <p class="pbcw-hint">A container, one piece of cheap gear and one piece of fancy gear. Roll as often as you like, or choose.</p>
+    {{#each draft.gear}}{{> pbcw-pick pick=this}}{{/each}}
+    {{/if}}
+
+    {{#if (eq step "class")}}
+    <h2 class="pbcw-heading">2. Roll or choose a class</h2>
+    <p class="pbcw-hint">Landlubber is the classless option: choose it, it is not rolled.</p>
+    <div class="pbcw-row">
+      <span class="pbcw-label">Class</span>
+      {{#if classRollDie}}
+      <button type="button" class="pbcw-roll" data-action="rollClass" data-tooltip="Roll a class">
+        <i class="fas fa-dice"></i> d{{classRollDie}}
+      </button>
+      {{/if}}
+      <select data-change="selectClass" aria-label="Choose a class">
+        {{#unless draft.characterClass}}<option value="" selected disabled>Roll or choose…</option>{{/unless}}
+        {{#each classOptions}}<option value="{{pack}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </div>
+    {{#if classDescription}}<div class="pbcw-flavor">{{{classDescription}}}</div>{{/if}}
+    {{#each classPicks}}{{> pbcw-pick pick=this}}{{/each}}
+    {{#if needsBaseClass}}
+    <div class="pbcw-row">
+      <span class="pbcw-label">Base class</span>
+      {{#if baseClassRollDie}}
+      <button type="button" class="pbcw-roll" data-action="rollBaseClass" data-tooltip="Roll another class">
+        <i class="fas fa-dice"></i> d{{baseClassRollDie}}
+      </button>
+      {{/if}}
+      <select data-change="selectBaseClass" aria-label="Choose a base class">
+        {{#unless draft.baseClass}}<option value="" selected disabled>Roll or choose…</option>{{/unless}}
+        {{#each baseClassOptions}}<option value="{{pack}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </div>
+    {{/if}}
+    {{#each baseClassPicks}}{{> pbcw-pick pick=this}}{{/each}}
+    {{#if classItems.length}}
+    <div class="pbcw-row">
+      <span class="pbcw-label">Class items</span>
+      <div class="pbcw-result">{{> pbcw-items items=classItems}}</div>
+    </div>
+    {{/if}}
+    {{#each equipment}}{{> pbcw-pick pick=this}}{{/each}}
+    {{/if}}
+
+    {{#if (eq step "abilities")}}
+    <h2 class="pbcw-heading">3. Roll ability scores <small>pg. 28</small></h2>
+    <p class="pbcw-hint">
+      Roll {{abilityFormula}} for each ability, or type the total.
+      3–4: −3 · 5–6: −2 · 7–8: −1 · 9–12: +0 · 13–14: +1 · 15–16: +2 · 17–18: +3, then class modifiers.
+    </p>
+    {{#each abilityRows}}{{> pbcw-number slot=slot note=note}}{{/each}}
+    {{#if draft.hitPoints}}
+    {{> pbcw-number slot=draft.hitPoints note=hitPointsNote}}
+    {{> pbcw-number slot=draft.luck note=""}}
+    {{else}}
+    <p class="pbcw-hint">Choose a class (and its base class, if it needs one) to roll hit points and devil's luck.</p>
+    {{/if}}
+    {{/if}}
+
+    {{#if (eq step "background")}}
+    <h2 class="pbcw-heading">4. Roll background info <small>pg. 55–60</small></h2>
+    <div class="pbcw-row">
+      <span class="pbcw-label">Name</span>
+      <button type="button" class="pbcw-roll" data-action="rollName" data-tooltip="Roll a name">
+        <i class="fas fa-dice"></i>
+      </button>
+      <input type="text" value="{{draft.name}}" data-change="setName" aria-label="Name" placeholder="Name">
+    </div>
+    {{> pbcw-pick pick=draft.background}}
+    {{#if draft.silver}}{{> pbcw-number slot=draft.silver note=""}}{{/if}}
+    {{#each draft.traits}}{{> pbcw-pick pick=this}}{{/each}}
+    {{/if}}
+
+    {{#if (eq step "review")}}
+    <h2 class="pbcw-heading">Review</h2>
+    {{#if unfilled.length}}
+    <p class="pbcw-hint">Still to roll or choose:</p>
+    <ul class="pbcw-unfilled">{{#each unfilled}}<li>{{this}}</li>{{/each}}</ul>
+    {{else}}
+    <div class="pbcw-summary">
+      <img src="{{summary.actorImg}}" alt="">
+      <div>
+        <h3>{{summary.name}}</h3>
+        <p>{{summary.className}}</p>
+        <p>HP {{summary.hitPoints}} · Devil's luck {{summary.luck}} · Silver {{summary.silver}}</p>
+      </div>
+    </div>
+    <ul class="pbcw-abilities">
+      {{#each summary.abilities}}<li><span>{{ability}}</span> {{score}}</li>{{/each}}
+    </ul>
+    <div class="pbcw-result">{{> pbcw-items items=summary.items}}</div>
+    {{/if}}
+    {{/if}}
+  </div>
+
+  <footer class="pbcw-footer">
+    {{#if hasPreviousStep}}
+    <button type="button" data-action="goToStep" data-step="{{previousStep}}"><i class="fas fa-arrow-left"></i> Back</button>
+    {{/if}}
+    {{#if hasNextStep}}
+    <button type="button" data-action="goToStep" data-step="{{nextStep}}">Next <i class="fas fa-arrow-right"></i></button>
+    {{else}}
+    <button type="button" class="pbcw-create" data-action="createCharacter" {{#if unfilled.length}}disabled{{/if}}>
+      <i class="fas fa-skull"></i> Create character
+    </button>
+    {{/if}}
+  </footer>
+</div>
