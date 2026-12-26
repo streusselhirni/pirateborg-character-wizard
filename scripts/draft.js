@@ -15,7 +15,8 @@ import {
   createPickFromRef,
   findPick,
   pickItems,
-  unfilledPickLabels,
+  rollNumber,
+  rollPick,
   variantItems,
 } from "./picks.js";
 
@@ -231,20 +232,51 @@ export const requireNumberSlot = (draft, id) => {
   return slot;
 };
 
-export const unfilledEntries = (draft) => {
-  const stats = currentStats(draft);
-  return [
-    ...draft.gear.flatMap(unfilledPickLabels),
-    ...(draft.characterClass ? [] : ["Class"]),
-    ...(stats?.needsBaseClass && !draft.baseClass ? ["Base class"] : []),
-    ...[...classPicks(draft), ...equipmentPicks(draft)].flatMap(unfilledPickLabels),
-    ...numberSlots(draft)
-      .filter(({ value }) => value === null)
-      .map(({ label }) => label),
-    ...(draft.name.trim() ? [] : ["Name"]),
-    ...[draft.background, ...draft.traits].flatMap(unfilledPickLabels),
-  ];
+/**
+ * @typedef {{ label: string, roll: (classes: ClassOption[]) => Promise<void> }} EmptyEntry
+ */
+
+/** @returns {EmptyEntry[]} the pick itself while unrolled, else the unrolled sub-rolls its result revealed */
+const emptyPickEntries = (pick) =>
+  pick.face === null ? [{ label: pick.label, roll: () => rollPick(pick) }] : pick.children.flatMap(emptyPickEntries);
+
+/** @returns {EmptyEntry[]} */
+const emptyNumberEntries = (slots) =>
+  slots.filter((slot) => slot && slot.value === null).map((slot) => ({ label: slot.label, roll: () => rollNumber(slot) }));
+
+const classEntries = (draft) => (draft.characterClass ? [] : [{ label: "Class", roll: (classes) => rollClass(draft, classes) }]);
+
+const needsBaseClassChoice = (draft) => Boolean(currentStats(draft)?.needsBaseClass) && !draft.baseClass;
+
+const baseClassEntries = (draft) =>
+  needsBaseClassChoice(draft) ? [{ label: "Base class", roll: (classes) => rollBaseClass(draft, classes) }] : [];
+
+const nameEntries = (draft) => (draft.name.trim() ? [] : [{ label: "Name", roll: () => rollName(draft) }]);
+
+/** What each wizard step still leaves to roll or choose, in step order and in page order within a step. */
+export const EMPTY_ENTRIES_BY_STEP = {
+  gear: (draft) => draft.gear.flatMap(emptyPickEntries),
+  class: (draft) => [
+    ...classEntries(draft),
+    ...draft.classLoadout.picks.flatMap(emptyPickEntries),
+    ...baseClassEntries(draft),
+    ...draft.baseClassLoadout.picks.flatMap(emptyPickEntries),
+    ...equipmentPicks(draft).flatMap(emptyPickEntries),
+  ],
+  abilities: (draft) => emptyNumberEntries([...draft.abilities, draft.hitPoints, draft.luck]),
+  background: (draft) => [
+    ...nameEntries(draft),
+    ...emptyPickEntries(draft.background),
+    ...emptyNumberEntries([draft.silver]),
+    ...draft.traits.flatMap(emptyPickEntries),
+  ],
+  review: () => [],
 };
+
+export const unfilledEntries = (draft) =>
+  Object.values(EMPTY_ENTRIES_BY_STEP)
+    .flatMap((emptyEntries) => emptyEntries(draft))
+    .map(({ label }) => label);
 
 /** Ability modifiers as they will land on the sheet; before a class is chosen, without class bonuses. */
 export const abilityScores = (draft) => {

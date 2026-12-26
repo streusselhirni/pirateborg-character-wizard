@@ -134,8 +134,6 @@ export const selectPick = (pick, face) => applyResults(pick, face, pick.table.ge
 
 export const pickItems = (pick) => [...pick.items, ...pick.bonusItems, ...pick.children.flatMap(pickItems)];
 
-export const unfilledPickLabels = (pick) => (pick.face === null ? [pick.label] : pick.children.flatMap(unfilledPickLabels));
-
 export const findPick = (picks, id) => {
   for (const pick of picks) {
     const found = pick.id === id ? pick : findPick(pick.children, id);
