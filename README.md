@@ -17,7 +17,17 @@ Class is step 2 rather than 3 because Landlubbers roll abilities with 4d6 (drop 
 
 ## Install
 
-Copy this folder (`module.json`, `scripts/`, `templates/`, `styles/`) to `Data/modules/pirateborg-character-wizard` in your Foundry user data. Foundry rescans modules when a world launches, so return to Setup and launch the world again (no server restart needed), then enable the module under Manage Modules.
+In Foundry's Setup screen, open **Add-on Modules**, click **Install Module**, paste this manifest URL and click **Install**:
+
+```
+https://github.com/streusselhirni/pirateborg-character-wizard/releases/latest/download/module.json
+```
+
+Then enable **Pirate Borg Character Wizard** under **Manage Modules** in a Pirate Borg world. Foundry's update check finds new releases through the same URL.
+
+To install by hand instead, unpack `module.zip` from the [latest release](https://github.com/streusselhirni/pirateborg-character-wizard/releases/latest) into `Data/modules/pirateborg-character-wizard` in your Foundry user data, return to Setup and launch the world again (Foundry rescans modules when a world launches), then enable the module.
+
+## Use
 
 Players need the core **Create New Actors** permission (Game Settings, Configure Permissions). The **Character Wizard** button appears next to **The Tavern** at the top of the Actors sidebar.
 
@@ -26,3 +36,11 @@ The wizard offers the classes the GM allows in The Tavern's class settings.
 ## Development
 
 `npm test` runs the rule and draft tests (Node 22 or later, no dependencies).
+
+To release, publish a GitHub release tagged like `v0.2.0`; no manual version bump is needed. The [release workflow](.github/workflows/release.yml) writes that version and the release's own `module.zip` URL into `module.json`, packages the module, and attaches `module.json` and `module.zip` to the release. The manifest URL above then serves the new version.
+
+## License
+
+The code is under the [MIT License](LICENSE).
+
+The wizard contains a few PIRATE BORG rules (the ability score table and the Tall Tale sentient animal modifiers) and uses the content of the [Pirate Borg system](https://github.com/Limithron-Foundry-VTT/pirate-borg-system). PIRATE BORG Character Wizard is an independent production by community contributors, and is not affiliated with Ockult Örtmästare Games or Stockholm Kartell. It is published under the [MÖRK BORG Third Party License](https://morkborg.com/license/). MÖRK BORG is copyright Ockult Örtmästare Games and Stockholm Kartell. [PIRATE BORG](https://www.limithron.com/pirateborg) is by Limithron.
