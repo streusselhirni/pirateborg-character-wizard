@@ -308,7 +308,8 @@ export const characterSummary = (draft) => {
   const cls = draft.characterClass;
   const abilities = abilityScores(draft);
   const identity = classIdentity({ cls, variantItems: variantItems(draft.classLoadout.picks) });
-  const baseClassItems = draft.baseClass ? [draft.baseClass.clone({ "system.isBaseClass": true })] : [];
+  // Keeping the ids lets the class chips open the compendium originals; the system nulls _id when it creates the actor.
+  const baseClassItems = draft.baseClass ? [draft.baseClass.clone({ "system.isBaseClass": true }, { keepId: true })] : [];
   return {
     name: draft.name.trim(),
     className: identity.name,
@@ -322,7 +323,7 @@ export const characterSummary = (draft) => {
       ...draft.classLoadout.items,
       ...draft.baseClassLoadout.items,
       ...baseClassItems,
-      cls.clone({ name: identity.name }),
+      cls.clone({ name: identity.name }, { keepId: true }),
     ],
   };
 };

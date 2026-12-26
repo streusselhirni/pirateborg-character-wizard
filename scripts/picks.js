@@ -109,7 +109,9 @@ const nestedTablePicks = (results, parent) =>
     }),
   );
 
-const asInnateRitual = (item) => (item.type === CONFIG.PB.itemTypes.invokable ? item.clone({ "system.isEquipment": false }) : item);
+// Keeping the id lets the item's chip open the compendium original; the system nulls _id when it creates the actor.
+const asInnateRitual = (item) =>
+  item.type === CONFIG.PB.itemTypes.invokable ? item.clone({ "system.isEquipment": false }, { keepId: true }) : item;
 
 const applyResults = async (pick, face, results) => {
   const tableResults = results.filter(isRollTableResult);

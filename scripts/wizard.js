@@ -57,6 +57,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       rollClass: CharacterWizard.#onRollClass,
       rollBaseClass: CharacterWizard.#onRollBaseClass,
       rollStep: CharacterWizard.#onRollStep,
+      showItem: CharacterWizard.#onShowItem,
       createCharacter: CharacterWizard.#onCreateCharacter,
     },
   };
@@ -219,6 +220,16 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onRollStep() {
     return this.#update(() => rollEmptyEntries(this.#draft, STEPS[this.#stepIndex].id, this.#classes));
+  }
+
+  static async #onShowItem(event, target) {
+    const { uuid } = target.dataset;
+    const item = await fromUuid(uuid);
+    if (!item) {
+      ui.notifications.warn(`Character wizard: cannot show "${target.textContent.trim()}", no item found at "${uuid}".`);
+      return;
+    }
+    item.sheet.render({ force: true });
   }
 
   static async #onCreateCharacter() {
