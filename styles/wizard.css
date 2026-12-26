@@ -33,9 +33,19 @@
   padding: 8px 12px;
 }
 
-.pbcw-heading {
+.pbcw-step-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 4px 0 6px;
+  padding-bottom: 4px;
   border-bottom: 2px solid currentColor;
+}
+
+.pbcw-heading {
+  flex: 1;
+  margin: 0;
+  border-bottom: none;
   text-transform: uppercase;
 }
 

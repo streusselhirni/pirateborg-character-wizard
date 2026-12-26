@@ -6,14 +6,22 @@
   </nav>
 
   <div class="pbcw-body">
+    <div class="pbcw-step-header">
+      <h2 class="pbcw-heading">{{currentStep.heading}}{{#if currentStep.pages}} <small>{{currentStep.pages}}</small>{{/if}}</h2>
+      {{#unless (eq step "review")}}
+      <button type="button" class="pbcw-roll" data-action="rollStep" {{#unless canRollStep}}disabled{{/unless}}
+        data-tooltip="Fills every empty entry on this page, including the sub-rolls those rolls reveal. Entries already rolled or chosen stay as they are.">
+        <i class="fas fa-dice"></i> Roll everything left
+      </button>
+      {{/unless}}
+    </div>
+
     {{#if (eq step "gear")}}
-    <h2 class="pbcw-heading">1. Gear <small>pg. 27</small></h2>
     <p class="pbcw-hint">A container, one piece of cheap gear and one piece of fancy gear. Roll as often as you like, or choose.</p>
     {{#each draft.gear}}{{> pbcw-pick pick=this}}{{/each}}
     {{/if}}
 
     {{#if (eq step "class")}}
-    <h2 class="pbcw-heading">2. Roll or choose a class</h2>
     <p class="pbcw-hint">Landlubber is the classless option: choose it, it is not rolled.</p>
     <div class="pbcw-row">
       <span class="pbcw-label">Class</span>
@@ -54,7 +62,6 @@
     {{/if}}
 
     {{#if (eq step "abilities")}}
-    <h2 class="pbcw-heading">3. Roll ability scores <small>pg. 28</small></h2>
     <p class="pbcw-hint">
       Roll {{abilityFormula}} for each ability, or type the total.
       3–4: −3 · 5–6: −2 · 7–8: −1 · 9–12: +0 · 13–14: +1 · 15–16: +2 · 17–18: +3, then class modifiers.
@@ -69,7 +76,6 @@
     {{/if}}
 
     {{#if (eq step "background")}}
-    <h2 class="pbcw-heading">4. Roll background info <small>pg. 55–60</small></h2>
     <div class="pbcw-row">
       <span class="pbcw-label">Name</span>
       <button type="button" class="pbcw-roll" data-action="rollName" data-tooltip="Roll a name">
@@ -83,7 +89,6 @@
     {{/if}}
 
     {{#if (eq step "review")}}
-    <h2 class="pbcw-heading">Review</h2>
     {{#if unfilled.length}}
     <p class="pbcw-hint">Still to roll or choose:</p>
     <ul class="pbcw-unfilled">{{#each unfilled}}<li>{{this}}</li>{{/each}}</ul>

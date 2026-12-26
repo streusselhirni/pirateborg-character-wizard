@@ -10,12 +10,14 @@ import {
   createCharacterFromDraft,
   createDraft,
   currentStats,
+  EMPTY_ENTRIES_BY_STEP,
   loadAllowedClasses,
   reconcileDerivedSlots,
   requireNumberSlot,
   requirePick,
   rollBaseClass,
   rollClass,
+  rollEmptyEntries,
   rollName,
   unfilledEntries,
 } from "./draft.js";
@@ -27,11 +29,11 @@ export const TEMPLATE_ROOT = `modules/${MODULE_ID}/templates`;
 
 // shortcut: English only, add lang/*.json when a table plays in another language.
 const STEPS = [
-  { id: "gear", title: "1. Gear" },
-  { id: "class", title: "2. Class" },
-  { id: "abilities", title: "3. Abilities" },
-  { id: "background", title: "4. Background" },
-  { id: "review", title: "Review" },
+  { id: "gear", title: "1. Gear", heading: "1. Gear", pages: "pg. 27" },
+  { id: "class", title: "2. Class", heading: "2. Roll or choose a class" },
+  { id: "abilities", title: "3. Abilities", heading: "3. Roll ability scores", pages: "pg. 28" },
+  { id: "background", title: "4. Background", heading: "4. Roll background info", pages: "pg. 55–60" },
+  { id: "review", title: "Review", heading: "Review" },
 ];
 
 const signed = (number) => (number >= 0 ? `+${number}` : `${number}`);
@@ -54,6 +56,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       rollName: CharacterWizard.#onRollName,
       rollClass: CharacterWizard.#onRollClass,
       rollBaseClass: CharacterWizard.#onRollBaseClass,
+      rollStep: CharacterWizard.#onRollStep,
       createCharacter: CharacterWizard.#onCreateCharacter,
     },
   };
@@ -80,9 +83,12 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     this.#classes ??= await loadAllowedClasses();
     this.#draft ??= await createDraft();
+    const currentStep = STEPS[this.#stepIndex];
     return {
       steps: STEPS.map((step, index) => ({ ...step, index, active: index === this.#stepIndex })),
-      step: STEPS[this.#stepIndex].id,
+      step: currentStep.id,
+      currentStep,
+      canRollStep: EMPTY_ENTRIES_BY_STEP[currentStep.id](this.#draft).length > 0,
       hasPreviousStep: this.#stepIndex > 0,
       previousStep: this.#stepIndex - 1,
       hasNextStep: this.#stepIndex < STEPS.length - 1,
@@ -209,6 +215,10 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onRollBaseClass() {
     return this.#update(() => rollBaseClass(this.#draft, this.#classes));
+  }
+
+  static #onRollStep() {
+    return this.#update(() => rollEmptyEntries(this.#draft, STEPS[this.#stepIndex].id, this.#classes));
   }
 
   static async #onCreateCharacter() {

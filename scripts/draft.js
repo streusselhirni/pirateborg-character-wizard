@@ -278,6 +278,23 @@ export const unfilledEntries = (draft) =>
     .flatMap((emptyEntries) => emptyEntries(draft))
     .map(({ label }) => label);
 
+// Rolls reveal sub-rolls, so each pass looks again; the bound stops a table that points back at itself from looping forever.
+const MAX_ROLL_PASSES = 10;
+
+/** Rolls every empty entry of a step and the sub-rolls those rolls reveal; rolled or chosen entries stay as they are. */
+export const rollEmptyEntries = async (draft, stepId, classes) => {
+  for (let pass = 0; pass < MAX_ROLL_PASSES; pass += 1) {
+    const entries = EMPTY_ENTRIES_BY_STEP[stepId](draft);
+    if (!entries.length) {
+      return;
+    }
+    for (const entry of entries) {
+      await entry.roll(classes);
+    }
+    await reconcileDerivedSlots(draft);
+  }
+};
+
 /** Ability modifiers as they will land on the sheet; before a class is chosen, without class bonuses. */
 export const abilityScores = (draft) => {
   const stats = currentStats(draft) ?? { bonuses: {}, abilityAdjustments: {} };
