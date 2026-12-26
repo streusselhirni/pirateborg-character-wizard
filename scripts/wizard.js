@@ -87,9 +87,16 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       nextStep: this.#stepIndex + 1,
       draft: this.#draft,
       ...this.#classContext(),
+      classDescription: await this.#classDescription(),
       ...this.#abilityContext(),
       ...this.#reviewContext(),
     };
+  }
+
+  async #classDescription() {
+    const description = this.#draft.characterClass?.system.description ?? "";
+    const enriched = await foundry.applications.ux.TextEditor.implementation.enrichHTML(description);
+    return foundry.utils.cleanHTML(enriched);
   }
 
   async _onFirstRender(context, options) {
@@ -121,7 +128,6 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         .filter(({ item }) => !item.requireBaseClass)
         .map((option) => ({ pack: option.pack, label: option.item.name, selected: option.item === draft.baseClass })),
       needsBaseClass: Boolean(stats?.needsBaseClass),
-      classDescription: draft.characterClass?.system.description ?? "",
       classPicks: draft.classLoadout.picks,
       baseClassPicks: draft.baseClassLoadout.picks,
       classItems: [...draft.classLoadout.items, ...draft.baseClassLoadout.items],
