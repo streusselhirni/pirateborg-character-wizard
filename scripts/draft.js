@@ -240,7 +240,6 @@ export const requireNumberSlot = (draft, id) => {
 const emptyPickEntries = (pick) =>
   pick.face === null ? [{ label: pick.label, roll: () => rollPick(pick) }] : pick.children.flatMap(emptyPickEntries);
 
-/** @returns {EmptyEntry[]} */
 const emptyNumberEntries = (slots) =>
   slots.filter((slot) => slot && slot.value === null).map((slot) => ({ label: slot.label, roll: () => rollNumber(slot) }));
 
