@@ -20,10 +20,10 @@ const ABILITY_SCORE_BANDS = [
 const TOP_BAND_MODIFIER = 3;
 const LOWEST_ABILITY_MODIFIER = -3;
 const LOWEST_HIT_POINTS = 1;
-const DEFAULT_ABILITY_FORMULA = "3d6";
+export const DEFAULT_ABILITY_FORMULA = "3d6";
 const RELIC_CLOTHING_FORMULA = "1d6";
 
-export const SENTIENT_ANIMAL = "Sentient Animal";
+const SENTIENT_ANIMAL = "Sentient Animal";
 
 export const VARIANT_TABLES = {
   "Tall Tale": "pirateborg.rolls-tall-tale;Tall Tale",
@@ -42,7 +42,7 @@ const ANIMAL_DEFAULTS = {
   luckDie: "1d4",
 };
 
-export const SENTIENT_ANIMALS = {
+const SENTIENT_ANIMALS = {
   "Foul Fowl": { startingSpiritBonus: 3, startingHitPoints: "1d4" },
   Jaguar: { startingAgilityBonus: 2, startingStrengthBonus: 2, startingHitPoints: "1d8" },
   Crocodile: { startingToughnessBonus: 1, startingStrengthBonus: 3, startingHitPoints: "1d10" },
